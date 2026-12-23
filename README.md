@@ -2,11 +2,12 @@
 
 | Champ | À compléter |
 |---|---|
-| Nom et prénom | El Hadji Mamadou SARR| |
-| Matricule | 411242125 | |
+| Nom et prénom | SARR Elhadji Mamadou |
+| Matricule | 411242125 |
 | Cluster utilisé | Docker Desktop |
-| Empreinte n° 1 (début) | 4f28d767fe8f | |
-| Empreinte n° 2 (après reconstruction) | 2c8aa29e4280 | |
+| Empreinte n° 1 (début) | 4f28d767fe8f |
+| Empreinte n° 2 (après reconstruction) | 2c8aa29e4280 |
+| Rapport | rapport/rapport-411242125.pdf |
 
 > Le sujet complet (consignes, exercices, barème) est fourni par l'enseignant.
 > Ce dépôt contient les scripts dont vous avez besoin. **Ne modifiez pas `scripts/`.**

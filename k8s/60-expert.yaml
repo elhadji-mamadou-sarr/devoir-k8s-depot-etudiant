@@ -1,15 +1,4 @@
-# Exercice 7 - maintenance sans coupure.
-# Ce fichier remplace les Deployments api et front de 10-api.yaml / 20-front.yaml
-# (appliqué après eux dans « kubectl apply -f k8s/ ») et ajoute deux PodDisruptionBudget.
-#
-# Mécanismes :
-#  - PDB maxUnavailable: 0  -> le drain ne peut évincer AUCUN Pod api/front (nœud unique :
-#    un Pod évincé ne pourrait être recréé nulle part puisque le nœud est cordonné).
-#  - RollingUpdate maxSurge: 1 / maxUnavailable: 0 -> un nouveau Pod doit être prêt
-#    avant qu'un ancien soit arrêté (mise à jour api et redémarrage front).
-#  - preStop sleep 5 s -> le Pod sort des endpoints du Service avant de recevoir SIGTERM,
-#    les requêtes en cours ne tombent pas sur un Pod qui s'arrête.
-#  - Sondes plus tolérantes (timeoutSeconds) -> pas de redémarrage intempestif sous charge.
+
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
