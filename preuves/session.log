@@ -305,4 +305,64 @@ deployment "front" successfully rolled out
 NAME                     READY   STATUS    RESTARTS   AGE
 front-6d877cd9c9-2vt4h   1/1     Running   0          35s
 front-6d877cd9c9-rv289   1/1     Running   0          28s
-[20:31:17 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ 
+[20:31:17 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl delete ns $NS --wait
+namespace "ex-411242125" deleted
+You have new mail in /var/mail/elhadjimamadousarr
+[20:33:59 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl apply -f k8s/00-namespace.yaml && bash k8s/02-secret.sh
+namespace/ex-411242125 created
+Mot de passe PostgreSQL : 
+secret/db-secret created
+[20:34:18 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl apply -f k8s/
+namespace/ex-411242125 unchanged
+resourcequota/quota-ns created
+limitrange/limites-defaut created
+configmap/etudiant created
+deployment.apps/api created
+service/api created
+horizontalpodautoscaler.autoscaling/api created
+configmap/front-site created
+deployment.apps/front created
+service/front created
+[20:34:21 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout status deploy/api
+Waiting for deployment "api" rollout to finish: 0 of 4 updated replicas are available...
+Waiting for deployment "api" rollout to finish: 1 of 4 updated replicas are available...
+Waiting for deployment "api" rollout to finish: 2 of 4 updated replicas are available...
+Waiting for deployment "api" rollout to finish: 3 of 4 updated replicas are available...
+deployment "api" successfully rolled out
+[20:34:41 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout status deploy/front
+deployment "front" successfully rolled out
+[20:34:44 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ ./scripts/empreinte.sh 2
+matricule  : 411242125
+empreinte  : n° 2
+date (UTC) : 2026-12-23 20:34:57
+machine    : Ordinateur-portable-de-Elhadji.local — Darwin 24.6.0
+contexte   : docker-desktop
+namespace  : ex-411242125 (uid cf289fa1-9af1-4c0f-9786-b9b0a0a55f6f)
+nœuds      : docker-desktop=192.168.65.3 uid=e420927d-5b92-4ded-8601-244faa73f7cd créé=2026-11-18T11:14:07Z 
+kubelet    : v1.30.5
+EMPREINTE  : 2c8aa29e4280
+[20:34:57 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get all
+NAME                         READY   STATUS    RESTARTS   AGE
+pod/api-6594b8c4c6-cdd9g     1/1     Running   0          86s
+pod/api-6594b8c4c6-hfhlf     1/1     Running   0          86s
+pod/api-6594b8c4c6-kcdw6     1/1     Running   0          86s
+pod/api-6594b8c4c6-ngfgp     1/1     Running   0          86s
+pod/front-578b757ccf-4j24f   1/1     Running   0          86s
+pod/front-578b757ccf-qpfhk   1/1     Running   0          86s
+
+NAME            TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+service/api     ClusterIP   10.96.15.173   <none>        8080/TCP       86s
+service/front   NodePort    10.97.163.79   <none>        80:30225/TCP   86s
+
+NAME                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/api     4/4     4            4           86s
+deployment.apps/front   2/2     2            2           86s
+
+NAME                               DESIRED   CURRENT   READY   AGE
+replicaset.apps/api-6594b8c4c6     4         4         4       86s
+replicaset.apps/front-578b757ccf   2         2         2       86s
+
+NAME                                      REFERENCE        TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/api   Deployment/api   cpu: 3%/60%   4         6         4          86s
+You have new mail in /var/mail/elhadjimamadousarr
+[20:35:47 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ 
