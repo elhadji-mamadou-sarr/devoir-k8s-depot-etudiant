@@ -4,3 +4,6 @@ kubeconfig*
 .token
 *.pem
 .env
+
+# captures brutes (déjà incluses dans le PDF)
+rapport/captures/

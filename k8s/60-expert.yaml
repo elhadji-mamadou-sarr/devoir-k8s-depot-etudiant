@@ -1,0 +1,147 @@
+# Exercice 7 - maintenance sans coupure.
+# Ce fichier remplace les Deployments api et front de 10-api.yaml / 20-front.yaml
+# (appliqué après eux dans « kubectl apply -f k8s/ ») et ajoute deux PodDisruptionBudget.
+#
+# Mécanismes :
+#  - PDB maxUnavailable: 0  -> le drain ne peut évincer AUCUN Pod api/front (nœud unique :
+#    un Pod évincé ne pourrait être recréé nulle part puisque le nœud est cordonné).
+#  - RollingUpdate maxSurge: 1 / maxUnavailable: 0 -> un nouveau Pod doit être prêt
+#    avant qu'un ancien soit arrêté (mise à jour api et redémarrage front).
+#  - preStop sleep 5 s -> le Pod sort des endpoints du Service avant de recevoir SIGTERM,
+#    les requêtes en cours ne tombent pas sur un Pod qui s'arrête.
+#  - Sondes plus tolérantes (timeoutSeconds) -> pas de redémarrage intempestif sous charge.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: api-pdb
+  namespace: ex-411242125
+spec:
+  maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: api
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: front-pdb
+  namespace: ex-411242125
+spec:
+  maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: front
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: ex-411242125
+  labels:
+    app: api
+  annotations:
+    kubernetes.io/change-cause: "expert : PDB, preStop, sondes"
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: api
+          image: registry.k8s.io/e2e-test-images/agnhost:2.40
+          args: ["netexec", "--http-port=8080"]
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: VERSION
+              value: "1"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 96Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 5
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: front
+  namespace: ex-411242125
+  labels:
+    app: front
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: front
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: front
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: front
+          image: public.ecr.aws/docker/library/nginx:1.27-alpine
+          ports:
+            - name: http
+              containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: etudiant
+          readinessProbe:
+            httpGet:
+              path: /sante
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+          volumeMounts:
+            - name: site
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+            - name: site
+              mountPath: /usr/share/nginx/html/index.html
+              subPath: index.html
+      volumes:
+        - name: site
+          configMap:
+            name: front-site
