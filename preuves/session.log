@@ -91,4 +91,72 @@ type: Opaque
 [19:46:38 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get secret db-secret -o jsonpath='{.data.POSTGRES_PASSWORD}' | base64 -d; echo
 elhadjisarr12
 You have new mail in /var/mail/elhadjimamadousarr
-[19:46:46 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ 
+[19:46:46 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl apply -f k8s/10-api.yaml
+deployment.apps/api created
+service/api created
+horizontalpodautoscaler.autoscaling/api created
+You have new mail in /var/mail/elhadjimamadousarr
+[19:54:07 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout status deploy/api
+Waiting for deployment "api" rollout to finish: 0 of 4 updated replicas are available...
+Waiting for deployment "api" rollout to finish: 1 of 4 updated replicas are available...
+Waiting for deployment "api" rollout to finish: 2 of 4 updated replicas are available...
+Waiting for deployment "api" rollout to finish: 3 of 4 updated replicas are available...
+deployment "api" successfully rolled out
+[19:55:04 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get deploy,pods -o wide -l app=api
+NAME                  READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                         SELECTOR
+deployment.apps/api   4/4     4            4           67s   api          registry.k8s.io/e2e-test-images/agnhost:2.40   app=api
+
+NAME                       READY   STATUS    RESTARTS   AGE   IP          NODE             NOMINATED NODE   READINESS GATES
+pod/api-6594b8c4c6-8fp7s   1/1     Running   0          67s   10.1.0.89   docker-desktop   <none>           <none>
+pod/api-6594b8c4c6-bhbmw   1/1     Running   0          66s   10.1.0.88   docker-desktop   <none>           <none>
+pod/api-6594b8c4c6-jp675   1/1     Running   0          66s   10.1.0.91   docker-desktop   <none>           <none>
+pod/api-6594b8c4c6-ksrxs   1/1     Running   0          66s   10.1.0.90   docker-desktop   <none>           <none>
+You have new mail in /var/mail/elhadjimamadousarr
+[19:55:14 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl set env deploy/api VERSION=2
+deployment.apps/api env updated
+[19:55:46 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl annotate deploy/api --overwrite kubernetes.io/change-cause="v2 : VERSION=2"
+deployment.apps/api annotated
+[19:56:00 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout status deploy/api
+Waiting for deployment "api" rollout to finish: 2 out of 4 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 3 out of 4 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 3 out of 4 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 3 out of 4 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+deployment "api" successfully rolled out
+You have new mail in /var/mail/elhadjimamadousarr
+[19:56:28 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout undo deploy/api
+deployment.apps/api rolled back
+[19:56:59 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout status deploy/api
+Waiting for deployment "api" rollout to finish: 1 out of 4 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 4 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 4 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 2 out of 4 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 2 out of 4 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 2 out of 4 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 3 out of 4 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 3 out of 4 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 3 out of 4 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+deployment "api" successfully rolled out
+You have new mail in /var/mail/elhadjimamadousarr
+[19:57:31 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout history deploy/api
+deployment.apps/api 
+REVISION  CHANGE-CAUSE
+2         v2 : VERSION=2
+3         v1 : VERSION=1
+
+[19:57:34 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get pods -l app=api -o jsonpath='{.items[*].status.qosClass}'; echo
+Burstable Burstable Burstable Burstable
+[19:58:24 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get hpa
+NAME   REFERENCE        TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 3%/60%   4         6         4          4m33s
+You have new mail in /var/mail/elhadjimamadousarr
+[19:58:40 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl top pods
+NAME                   CPU(cores)   MEMORY(bytes)   
+api-6594b8c4c6-6k8qw   2m           5Mi             
+api-6594b8c4c6-ljmjr   2m           12Mi            
+api-6594b8c4c6-rdd9x   3m           12Mi            
+api-6594b8c4c6-rth68   1m           5Mi             
+[19:58:47 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ 
