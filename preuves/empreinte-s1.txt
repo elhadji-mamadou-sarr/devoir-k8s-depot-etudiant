@@ -1,0 +1,9 @@
+matricule  : 411242125
+empreinte  : n° 1
+date (UTC) : 2026-12-23 19:25:00
+machine    : Ordinateur-portable-de-Elhadji.local — Darwin 24.6.0
+contexte   : docker-desktop
+namespace  : ex-411242125 (uid 2d98dcd2-069e-4523-84ac-42f5be2e85cb)
+nœuds      : docker-desktop=192.168.65.3 uid=e420927d-5b92-4ded-8601-244faa73f7cd créé=2026-11-18T11:14:07Z 
+kubelet    : v1.30.5
+EMPREINTE  : 4f28d767fe8f

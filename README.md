@@ -2,10 +2,10 @@
 
 | Champ | À compléter |
 |---|---|
-| Nom et prénom | |
-| Matricule | |
-| Cluster utilisé | Rancher Desktop / Docker Desktop |
-| Empreinte n° 1 (début) | |
+| Nom et prénom | El Hadji Mamadou SARR| |
+| Matricule | 411242125 | |
+| Cluster utilisé | Docker Desktop |
+| Empreinte n° 1 (début) | 4f28d767fe8f | |
 | Empreinte n° 2 (après reconstruction) | |
 
 > Le sujet complet (consignes, exercices, barème) est fourni par l'enseignant.

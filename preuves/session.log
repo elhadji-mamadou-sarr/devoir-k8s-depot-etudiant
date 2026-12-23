@@ -1,0 +1,46 @@
+
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+[?1034hbash-3.2$ source scripts/params.sh 411242125
+==== Paramètres personnels — matricule 411242125 ====
+Namespace .............. ex-411242125
+Réplicas de l'API ...... 4
+Limite mémoire API ..... 96Mi
+NodePort front ......... 30225
+NodePort Adminer ....... 31225
+Base PostgreSQL ........ isi_411242125
+Couleur du front ....... steelblue
+Nœud ................... docker-desktop
+Accès aux NodePorts .... http://127.0.0.1:<port>
+[19:21:18 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ ./scripts/setup-cluster.sh
+== Contexte et nœuds
+docker-desktop
+NAME             STATUS   ROLES           AGE   VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE         KERNEL-VERSION     CONTAINER-RUNTIME
+docker-desktop   Ready    control-plane   35d   v1.30.5   192.168.65.3   <none>        Docker Desktop   6.10.14-linuxkit   docker://27.4.0
+NAME                 PROVISIONER          RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
+hostpath (default)   docker.io/hostpath   Delete          Immediate           false                  35d
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+metrics-server   1/1     1            1           24d
+Cluster prêt. metrics-server peut mettre 1 à 2 minutes avant de fournir des mesures.
+You have new mail in /var/mail/elhadjimamadousarr
+[19:22:35 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl apply -f k8s/00-namespace.yaml
+namespace/ex-411242125 created
+You have new mail in /var/mail/elhadjimamadousarr
+[19:24:16 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get ns ex-411242125 --show-labels
+NAME           STATUS   AGE   LABELS
+ex-411242125   Active   13s   isi.sn/devoir=kubernetes,isi.sn/matricule=411242125,kubernetes.io/metadata.name=ex-411242125
+[19:24:29 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get nodes -o wide
+NAME             STATUS   ROLES           AGE   VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE         KERNEL-VERSION     CONTAINER-RUNTIME
+docker-desktop   Ready    control-plane   35d   v1.30.5   192.168.65.3   <none>        Docker Desktop   6.10.14-linuxkit   docker://27.4.0
+[19:24:41 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ ./scripts/empreinte.sh 1
+matricule  : 411242125
+empreinte  : n° 1
+date (UTC) : 2026-12-23 19:25:00
+machine    : Ordinateur-portable-de-Elhadji.local — Darwin 24.6.0
+contexte   : docker-desktop
+namespace  : ex-411242125 (uid 2d98dcd2-069e-4523-84ac-42f5be2e85cb)
+nœuds      : docker-desktop=192.168.65.3 uid=e420927d-5b92-4ded-8601-244faa73f7cd créé=2026-11-18T11:14:07Z 
+kubelet    : v1.30.5
+EMPREINTE  : 4f28d767fe8f
+[19:25:00 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ 
