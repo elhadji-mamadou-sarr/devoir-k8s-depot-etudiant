@@ -159,4 +159,45 @@ api-6594b8c4c6-6k8qw   2m           5Mi
 api-6594b8c4c6-ljmjr   2m           12Mi            
 api-6594b8c4c6-rdd9x   3m           12Mi            
 api-6594b8c4c6-rth68   1m           5Mi             
-[19:58:47 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ 
+[19:58:47 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl set env deploy/api VERSION=2
+deployment.apps/api env updated
+You have new mail in /var/mail/elhadjimamadousarr
+[20:04:31 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl annotate deploy/api --overwrite kubernetes.io/change-cause="v2 : VERSION=2"
+deployment.apps/api annotated
+You have new mail in /var/mail/elhadjimamadousarr
+[20:05:38 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout status deploy/api
+deployment "api" successfully rolled out
+[20:05:44 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl set image deploy/api api=registry.k8s.io/e2e-test-images/agnhost:2.40-isi
+deployment.apps/api image updated
+[20:06:24 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl annotate deploy/api --overwrite kubernetes.io/change-cause="v3 : image 2.40-isi (défaillante)"
+deployment.apps/api annotated
+[20:06:30 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl annotate deploy/api --overwrite kubernetes.io/change-cause="v3 : image 2.40-isi (défaillante)"[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Kkubectl rollout status deploy/api --timeout=60s
+Waiting for deployment "api" rollout to finish: 1 out of 4 new replicas have been updated...
+error: timed out waiting for the condition
+You have new mail in /var/mail/elhadjimamadousarr
+[20:07:50 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get pods -l app=api -o wide
+NAME                   READY   STATUS             RESTARTS   AGE     IP           NODE             NOMINATED NODE   READINESS GATES
+api-5464dcd579-mc4vq   1/1     Running            0          3m34s   10.1.0.100   docker-desktop   <none>           <none>
+api-5464dcd579-t2dd9   1/1     Running            0          3m17s   10.1.0.103   docker-desktop   <none>           <none>
+api-5464dcd579-xql8q   1/1     Running            0          3m20s   10.1.0.102   docker-desktop   <none>           <none>
+api-5464dcd579-xwg9x   1/1     Running            0          3m24s   10.1.0.101   docker-desktop   <none>           <none>
+api-6444f9b6df-sk47v   0/1     ImagePullBackOff   0          101s    10.1.0.104   docker-desktop   <none>           <none>
+[20:08:05 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get pods -l app=api -o widerollout status deploy/api --timeout=60s[12Pget pods -l app=api -o wide[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[K[Kkubectl rollout undo deploy/api
+deployment.apps/api rolled back
+You have new mail in /var/mail/elhadjimamadousarr
+[20:09:27 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout status deploy/api
+deployment "api" successfully rolled out
+[20:09:46 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout history deploy/api
+deployment.apps/api 
+REVISION  CHANGE-CAUSE
+3         v1 : VERSION=1
+5         v3 : image 2.40-isi (défaillante)
+6         v2 : VERSION=2
+
+[20:09:55 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get pods -l app=api
+NAME                   READY   STATUS    RESTARTS   AGE
+api-5464dcd579-mc4vq   1/1     Running   0          5m34s
+api-5464dcd579-t2dd9   1/1     Running   0          5m17s
+api-5464dcd579-xql8q   1/1     Running   0          5m20s
+api-5464dcd579-xwg9x   1/1     Running   0          5m24s
+[20:10:05 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ 
