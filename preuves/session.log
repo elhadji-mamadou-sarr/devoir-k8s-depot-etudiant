@@ -365,4 +365,76 @@ replicaset.apps/front-578b757ccf   2         2         2       86s
 NAME                                      REFERENCE        TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
 horizontalpodautoscaler.autoscaling/api   Deployment/api   cpu: 3%/60%   4         6         4          86s
 You have new mail in /var/mail/elhadjimamadousarr
-[20:35:47 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ 
+[20:35:47 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ grep nodePort k8s/30-postgres.yaml
+      nodePort: 31225
+You have new mail in /var/mail/elhadjimamadousarr
+[20:40:49 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl apply -f k8s/30-postgres.yaml
+service/postgres created
+statefulset.apps/postgres created
+deployment.apps/adminer created
+service/adminer created
+[20:41:05 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout status sts/postgres
+Waiting for 1 pods to be ready...
+W1223 20:45:58.692089   23220 reflector.go:492] k8s.io/client-go/tools/watch/informerwatcher.go:146: watch of *unstructured.Unstructured ended with: an error on the server ("unable to decode an event from the watch stream: http2: client connection lost") has prevented the request from succeeding
+Waiting for 1 pods to be ready...
+^CYou have new mail in /var/mail/elhadjimamadousarr
+[20:47:06 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout status sts/postgres
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+You have new mail in /var/mail/elhadjimamadousarr
+[20:50:14 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout status deploy/adminer
+deployment "adminer" successfully rolled out
+[20:50:22 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get sts,pvc,pv
+NAME                        READY   AGE
+statefulset.apps/postgres   1/1     9m27s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-05a3e334-49e5-493b-899a-fb6be52f06d5   1Gi        RWO            hostpath       <unset>                 9m27s
+
+NAME                                                        CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                          STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+persistentvolume/pvc-05a3e334-49e5-493b-899a-fb6be52f06d5   1Gi        RWO            Delete           Bound    ex-411242125/data-postgres-0   hostpath       <unset>                          9m27s
+[20:50:32 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get pods -o wide
+NAME                       READY   STATUS    RESTARTS        AGE     IP           NODE             NOMINATED NODE   READINESS GATES
+adminer-78797944d7-h87vt   1/1     Running   0               9m34s   10.1.0.116   docker-desktop   <none>           <none>
+api-6594b8c4c6-cdd9g       1/1     Running   1 (3m56s ago)   16m     10.1.0.110   docker-desktop   <none>           <none>
+api-6594b8c4c6-hfhlf       1/1     Running   1 (3m16s ago)   16m     10.1.0.112   docker-desktop   <none>           <none>
+api-6594b8c4c6-kcdw6       1/1     Running   1 (3m16s ago)   16m     10.1.0.115   docker-desktop   <none>           <none>
+api-6594b8c4c6-ngfgp       1/1     Running   1 (3m25s ago)   16m     10.1.0.113   docker-desktop   <none>           <none>
+front-578b757ccf-4j24f     1/1     Running   0               16m     10.1.0.114   docker-desktop   <none>           <none>
+front-578b757ccf-qpfhk     1/1     Running   0               16m     10.1.0.111   docker-desktop   <none>           <none>
+postgres-0                 1/1     Running   0               9m34s   10.1.0.117   docker-desktop   <none>           <none>
+[20:50:39 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl exec -it postgres-0 -- psql -U isi -d $DB_NAME
+psql (16.16)
+Type "help" for help.
+
+isi_411242125=# CREATE TABLE notes(id serial, auteur text, cree timestamptz DEFAULT now());
+CREATE TABLE
+isi_411242125=# INSERT INTO notes(auteur) VALUES ('Elhadji Mamadou Sarr');
+INSERT 0 1
+isi_411242125=# SELECT * FROM notes;
+ id |        auteur        |             cree             
+----+----------------------+------------------------------
+  1 | Elhadji Mamadou Sarr | 2026-12-23 20:51:16.70701+00
+(1 row)
+
+isi_411242125=# \q
+You have new mail in /var/mail/elhadjimamadousarr
+[20:51:18 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get pod postgres-0 -o wide
+NAME         READY   STATUS    RESTARTS   AGE   IP           NODE             NOMINATED NODE   READINESS GATES
+postgres-0   1/1     Running   0          12m   10.1.0.117   docker-desktop   <none>           <none>
+You have new mail in /var/mail/elhadjimamadousarr
+[20:53:33 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl delete pod postgres-0
+pod "postgres-0" deleted
+[20:53:52 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl wait --for=condition=Ready pod/postgres-0 --timeout=120s
+pod/postgres-0 condition met
+[20:54:31 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get pod postgres-0 -o wide
+NAME         READY   STATUS    RESTARTS   AGE   IP           NODE             NOMINATED NODE   READINESS GATES
+postgres-0   1/1     Running   0          43s   10.1.0.118   docker-desktop   <none>           <none>
+You have new mail in /var/mail/elhadjimamadousarr
+[20:54:35 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl exec postgres-0 -- psql -U isi -d $DB_NAME -c "SELECT * FROM notes;"
+ id |        auteur        |             cree             
+----+----------------------+------------------------------
+  1 | Elhadji Mamadou Sarr | 2026-12-23 20:51:16.70701+00
+(1 row)
+
+[20:54:45 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ 
