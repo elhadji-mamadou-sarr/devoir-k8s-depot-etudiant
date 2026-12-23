@@ -1,0 +1,65 @@
+# 1. Tout refuser en entrée par défaut, pour tous les Pods du namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-all
+  namespace: ex-411242125
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress"]
+---
+# 2. front et adminer joignables de partout (NodePort)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-front-adminer
+  namespace: ex-411242125
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values: ["front", "adminer"]
+  policyTypes: ["Ingress"]
+  ingress:
+    - {}
+---
+# 3. api joignable uniquement depuis front, port 8080
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-from-front
+  namespace: ex-411242125
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: front
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+# 4. postgres joignable uniquement depuis adminer, port 5432
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-postgres-from-adminer
+  namespace: ex-411242125
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: adminer
+      ports:
+        - protocol: TCP
+          port: 5432
