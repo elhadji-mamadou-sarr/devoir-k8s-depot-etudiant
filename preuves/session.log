@@ -200,4 +200,109 @@ api-5464dcd579-mc4vq   1/1     Running   0          5m34s
 api-5464dcd579-t2dd9   1/1     Running   0          5m17s
 api-5464dcd579-xql8q   1/1     Running   0          5m20s
 api-5464dcd579-xwg9x   1/1     Running   0          5m24s
-[20:10:05 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ 
+[20:10:05 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl apply --dry-run=server -f k8s/20-front.yaml
+configmap/front-site created (server dry run)
+deployment.apps/front created (server dry run)
+service/front created (server dry run)
+You have new mail in /var/mail/elhadjimamadousarr
+[20:17:06 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl apply -f k8s/20-front.yaml
+configmap/front-site created
+deployment.apps/front created
+service/front created
+[20:17:15 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout status deploy/front
+Waiting for deployment "front" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "front" rollout to finish: 1 of 2 updated replicas are available...
+deployment "front" successfully rolled out
+[20:17:43 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout status deploy/front[Kkubectl get pods -l app=front
+NAME                     READY   STATUS    RESTARTS   AGE
+front-578b757ccf-69n4f   1/1     Running   0          37s
+front-578b757ccf-v46nv   1/1     Running   0          37s
+[20:17:52 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ grep nodePort k8s/20-front.yaml
+      nodePort: 30225
+You have new mail in /var/mail/elhadjimamadousarr
+[20:20:32 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl apply -f k8s/20-front.yaml
+configmap/front-site unchanged
+deployment.apps/front unchanged
+service/front configured
+[20:20:41 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get svc front
+NAME    TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+front   NodePort   10.108.160.255   <none>        80:30225/TCP   3m34s
+[20:20:49 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ for i in $(seq 1 8); do
+>   curl -s http://$NODE_IP:$NODEPORT_FRONT/api/hostname
+>   echo
+> done
+api-5464dcd579-t2dd9
+api-5464dcd579-xql8q
+api-5464dcd579-xwg9x
+api-5464dcd579-xwg9x
+api-5464dcd579-mc4vq
+api-5464dcd579-xwg9x
+api-5464dcd579-xql8q
+api-5464dcd579-xql8q
+You have new mail in /var/mail/elhadjimamadousarr
+[20:25:34 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get pods -l app=api
+NAME                   READY   STATUS    RESTARTS   AGE
+api-5464dcd579-mc4vq   1/1     Running   0          21m
+api-5464dcd579-t2dd9   1/1     Running   0          20m
+api-5464dcd579-xql8q   1/1     Running   0          20m
+api-5464dcd579-xwg9x   1/1     Running   0          21m
+[20:25:42 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get endpointslices -o wide -l kubernetes.io/service-name=api
+NAME        ADDRESSTYPE   PORTS   ENDPOINTS                                      AGE
+api-f24d2   IPv4          8080    10.1.0.100,10.1.0.101,10.1.0.102 + 1 more...   32m
+You have new mail in /var/mail/elhadjimamadousarr
+[20:26:36 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl run dns --rm -it --restart=Never \
+>   --image=public.ecr.aws/docker/library/busybox:1.36 \
+>   -- nslookup api.$NS.svc.cluster.local
+Server:		10.96.0.10
+Address:	10.96.0.10:53
+
+
+Name:	api.ex-411242125.svc.cluster.local
+Address: 10.96.28.128
+
+pod "dns" deleted
+[20:26:54 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get svc api
+NAME   TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+api    ClusterIP   10.96.28.128   <none>        8080/TCP   33m
+[20:27:33 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl apply -f k8s/20-front.yaml
+configmap/front-site configured
+deployment.apps/front unchanged
+service/front unchanged
+You have new mail in /var/mail/elhadjimamadousarr
+[20:29:26 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl get cm front-site -o yaml | grep "Version 2"
+    <p>Version 2</p>
+      {"apiVersion":"v1","data":{"default.conf":"server {\n  listen 80;\n  ssi on;\n  location / { root /usr/share/nginx/html; index index.html; }\n  location /api/ { proxy_pass http://api:8080/; }\n  location = /sante { return 200 \"ok\\n\"; }\n}\n","index.html":"\u003cbody style=\"background:steelblue;color:#fff;text-align:center\"\u003e\n\u003ch1\u003eISI-Shop — devoir Kubernetes\u003c/h1\u003e\n\u003cp\u003eMatricule 411242125 — Elhadji Mamadou Sarr\u003c/p\u003e\n\u003cp\u003eServi par le Pod : \u003cb\u003e\u003c!--# echo var=\"hostname\" --\u003e\u003c/b\u003e\u003c/p\u003e\n\u003cp\u003eVersion 2\u003c/p\u003e\n\u003c/body\u003e\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"front-site","namespace":"ex-411242125"}}
+[20:29:37 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ curl -s http://$NODE_IP:$NODEPORT_FRONT/
+<body style="background:steelblue;color:#fff;text-align:center">
+<h1>ISI-Shop — devoir Kubernetes</h1>
+<p>Matricule 411242125 — Elhadji Mamadou Sarr</p>
+<p>Servi par le Pod : <b>front-578b757ccf-v46nv</b></p>
+</body>
+[20:29:45 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ curl -s http://$NODE_IP:$NODEPORT_FRONT/
+<body style="background:steelblue;color:#fff;text-align:center">
+<h1>ISI-Shop — devoir Kubernetes</h1>
+<p>Matricule 411242125 — Elhadji Mamadou Sarr</p>
+<p>Servi par le Pod : <b>front-578b757ccf-69n4f</b></p>
+</body>
+You have new mail in /var/mail/elhadjimamadousarr
+[20:30:26 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout restart deploy/front
+deployment.apps/front restarted
+[20:30:42 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ kubectl rollout status deploy/front
+Waiting for deployment "front" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "front" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "front" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "front" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "front" rollout to finish: 1 old replicas are pending termination...
+deployment "front" successfully rolled out
+[20:30:59 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ curl -s http://$NODE_IP:$NODEPORT_FRONT/
+<body style="background:steelblue;color:#fff;text-align:center">
+<h1>ISI-Shop — devoir Kubernetes</h1>
+<p>Matricule 411242125 — Elhadji Mamadou Sarr</p>
+<p>Servi par le Pod : <b>front-6d877cd9c9-rv289</b></p>
+<p>Version 2</p>
+</body>
+[20:31:01 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ curl -s http://$NODE_IP:$NODEPORT_FRONT/[5Pkubectl rollout status deploy/frontcurl -s http://$NODE_IP:$NODEPORT_FRONT/[Kkubectl get pods -l app=front
+NAME                     READY   STATUS    RESTARTS   AGE
+front-6d877cd9c9-2vt4h   1/1     Running   0          35s
+front-6d877cd9c9-rv289   1/1     Running   0          28s
+[20:31:17 411242125@Ordinateur-portable-de-Elhadji tp-k8s]$ 
