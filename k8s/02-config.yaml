@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: etudiant
+  namespace: ex-411242125
+data:
+  MATRICULE: "411242125"
+  NOM_COMPLET: "El Hadji Mamadou SARR"
+  COULEUR: "steelblue"
